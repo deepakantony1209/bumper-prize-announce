@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Check if user is an authenticated Admin (via Firebase Auth)
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    match /config/{document} {
+      // Any client (Audience view) can read the global event state to stay in sync
+      allow read: if true; 
+      // Only authenticated operators can write/update the event sequence
+      allow write: if isAdmin();
+    }
+
+    match /participants/{participantId} {
+      allow read: if true; 
+      allow write: if isAdmin();
+    }
+
+    match /prizes/{prizeId} {
+      // Public display board needs to read all prizes
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
